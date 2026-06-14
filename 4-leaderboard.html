@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEEQR — Kampagnen-Leaderboard</title>
+<meta name="description" content="Welches Sticker-Motiv gewinnt? Das SEEQR Kampagnen-Leaderboard im Liga-Format.">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  .intro { padding:36px 0 8px; }
+  .intro h1 { font-size:clamp(28px,4vw,42px); font-weight:900; letter-spacing:-1px; text-transform:uppercase; }
+  .intro p { color:var(--muted); font-family:var(--mono); font-size:13px; margin-top:8px; }
+
+  /* podium */
+  .podium { display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:var(--gap); align-items:end; margin:30px 0 var(--gap); }
+  @media (max-width:720px){ .podium { grid-template-columns:1fr; } }
+  .pod { background:var(--panel); border:1px solid var(--line); padding:26px 22px; text-align:center; position:relative; }
+  .pod.first { border-color:var(--lime); padding-top:40px; box-shadow:0 0 40px var(--lime-glow); }
+  .pod .medal { font-size:34px; }
+  .pod .rank { font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--faint); text-transform:uppercase; margin-top:8px; }
+  .pod .name { font-size:22px; font-weight:800; margin:8px 0; }
+  .pod.first .name { color:var(--lime); }
+  .pod .score { font-size:40px; font-weight:900; color:var(--lime); line-height:1; letter-spacing:-2px; }
+  .pod .meta { font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:10px; }
+  .pod .bar { height:5px; background:var(--panel-2); margin-top:14px; }
+  .pod .bar i { display:block; height:100%; background:var(--lime); }
+
+  .cols { display:grid; grid-template-columns:1.4fr 1fr; gap:var(--gap); margin-bottom:var(--gap); }
+  @media (max-width:900px){ .cols { grid-template-columns:1fr; } }
+
+  .panel { background:var(--panel); border:1px solid var(--line); }
+  .panel-h { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; background:var(--panel-2); border-bottom:1px solid var(--line); }
+  .panel-h h2 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; }
+  .badge { font-family:var(--mono); font-size:10px; background:var(--lime); color:var(--black); padding:2px 8px; font-weight:700; }
+
+  table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px; }
+  th { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); color:var(--faint); text-transform:uppercase; letter-spacing:1px; font-size:10px; }
+  td { padding:13px 14px; border-bottom:1px solid var(--line-soft); }
+  tr:last-child td { border-bottom:none; }
+  tbody tr:hover td { background:var(--lime-glow); }
+  .rkn { font-weight:700; color:var(--faint); }
+  .rkn.top { color:var(--lime); }
+  .cname { font-family:var(--display); font-weight:700; font-size:14px; color:var(--white); }
+  .num { text-align:right; color:var(--lime); font-weight:700; }
+  .hbar { height:6px; background:var(--panel-2); margin-top:7px; width:140px; }
+  .hbar i { display:block; height:100%; background:var(--lime); }
+  .mom.up { color:var(--green); } .mom.down { color:var(--red); } .mom.flat { color:var(--faint); }
+
+  /* riser */
+  .riser { background:linear-gradient(135deg, var(--panel), #182100); border:1px solid var(--lime); padding:26px; }
+  .riser .tag { font-family:var(--mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--lime); }
+  .riser .nm { font-size:28px; font-weight:900; margin:10px 0 4px; }
+  .riser .big { font-size:48px; font-weight:900; color:var(--lime); letter-spacing:-2px; line-height:1; }
+  .riser .sub { font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:8px; }
+
+  /* head to head */
+  .vs { padding:24px; }
+  .vs-pick { display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center; margin-bottom:22px; }
+  .vs-pick select { width:100%; background:var(--panel-2); color:var(--white); border:1px solid var(--line); font-family:var(--mono); font-size:12px; padding:10px; }
+  .vs-pick .vstag { font-weight:900; color:var(--lime); font-size:20px; }
+  .vs-body { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .fighter { text-align:center; }
+  .fighter h3 { font-size:17px; font-weight:800; min-height:44px; display:flex; align-items:center; justify-content:center; }
+  .stat-line { display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:12px; padding:9px 0; border-bottom:1px solid var(--line-soft); }
+  .stat-line .k { color:var(--muted); }
+  .win { color:var(--lime); font-weight:700; }
+  .lose { color:var(--faint); }
+  .metricbars { margin-top:18px; }
+  .mb { margin:12px 0; }
+  .mb .lab { font-family:var(--mono); font-size:10px; color:var(--faint); text-transform:uppercase; letter-spacing:1px; display:flex; justify-content:space-between; margin-bottom:4px; }
+  .mb .duo { display:flex; height:8px; gap:3px; }
+  .mb .duo .a { background:var(--lime); } .mb .duo .b { background:var(--green); }
+</style>
+</head>
+<body>
+
+<header class="seeqr-bar">
+  <div class="seeqr-logo">SEEQR<span>.de</span></div>
+  <nav>
+    <a href="index.html">Übersicht</a>
+    <a href="1-mission-control.html">Mission Control</a>
+    <a href="2-hamburg-map.html">Karte</a>
+    <a href="3-impact-story.html">Impact</a>
+    <a href="4-leaderboard.html" class="active">Leaderboard</a>
+    <a href="5-live-pulse.html">Live Pulse</a>
+  </nav>
+  <span class="sample-flag" title="Es werden noch keine echten Scans erfasst.">● Beispieldaten</span>
+</header>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>Kampagnen-Liga</h1>
+    <p>Welches Motiv, welcher Standort, welches Material zieht am meisten Scans? // Sortiert nach Gesamt-Scans · aktualisiert aus Tracking-Daten</p>
+  </div>
+
+  <div class="podium" id="podium"></div>
+
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-h"><h2>Liga-Tabelle — alle Kampagnen</h2><span class="badge" id="ligaCount"></span></div>
+      <table>
+        <thead><tr><th>#</th><th>Kampagne</th><th>Reichweite</th><th style="text-align:right">7 Tage</th><th>Momentum</th><th style="text-align:right">Gesamt</th></tr></thead>
+        <tbody id="liga"></tbody>
+      </table>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:var(--gap)">
+      <div class="riser" id="riser"></div>
+      <div class="panel" style="flex:1">
+        <div class="panel-h"><h2>Material-Duell</h2><span class="badge">Scans / Material</span></div>
+        <table><tbody id="matTable"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h2>Head-to-Head — Sticker-Vergleich</h2><span class="badge">A/B</span></div>
+    <div class="vs">
+      <div class="vs-pick">
+        <select id="pickA"></select>
+        <span class="vstag">VS</span>
+        <select id="pickB"></select>
+      </div>
+      <div class="vs-body" id="vsBody"></div>
+      <div class="metricbars" id="vsBars"></div>
+    </div>
+  </div>
+</div>
+
+<div class="seeqr-foot">
+  <span>SEEQR.de — Kampagnen-Leaderboard · Global Shapers Hamburg</span>
+  <span id="footMeta"></span>
+</div>
+
+<script src="assets/seeqr.js"></script>
+<script src="data/sample-data.js"></script>
+<script>
+(function(){
+  const D = window.SEEQR_DATA, F = window.SEEQR;
+  document.getElementById('footMeta').textContent =
+    'Beispieldaten · generiert '+new Date(D.meta.generated).toLocaleDateString('de-DE');
+
+  const C = D.campaigns;
+  const max = C[0].total;
+
+  // ── Podium (top 3) ──
+  const order = [1,0,2]; // silver, gold, bronze visual order
+  const medals = {0:'🥇',1:'🥈',2:'🥉'};
+  document.getElementById('podium').innerHTML = order.map(i=>{
+    const c = C[i]; if(!c) return '';
+    return `<div class="pod ${i===0?'first':''}">
+      <div class="medal">${medals[i]}</div>
+      <div class="rank">Platz ${i+1}</div>
+      <div class="name">${c.label}</div>
+      <div class="score">${F.num(c.total)}</div>
+      <div class="meta">${c.share}% aller Scans · ${c.week} diese Woche</div>
+      <div class="bar"><i style="width:${c.total/max*100}%"></i></div>
+    </div>`;
+  }).join('');
+
+  // ── League table ──
+  document.getElementById('ligaCount').textContent = C.length;
+  document.getElementById('liga').innerHTML = C.map((c,i)=>{
+    // momentum = share of this week's scans vs its all-time share
+    const weekShare = c.week / c.total;            // higher = trending now
+    const mom = weekShare > 0.30 ? 'up' : weekShare < 0.12 ? 'down' : 'flat';
+    const arrow = mom==='up'?'▲ heiß':mom==='down'?'▼ ruhig':'▬ stabil';
+    return `<tr>
+      <td class="rkn ${i<3?'top':''}">${i+1}</td>
+      <td><span class="cname">${c.label}</span><div class="hbar"><i style="width:${c.total/max*100}%"></i></div></td>
+      <td class="muted">${c.share}%</td>
+      <td class="num">${c.week}</td>
+      <td class="mom ${mom}">${arrow}</td>
+      <td class="num">${F.num(c.total)}</td>
+    </tr>`;
+  }).join('');
+
+  // ── Riser of the week (best week/total ratio, min volume) ──
+  const riser = [...C].filter(c=>c.total>120).sort((a,b)=>(b.week/b.total)-(a.week/a.total))[0];
+  document.getElementById('riser').innerHTML = `
+    <div class="tag">🚀 Aufsteiger der Woche</div>
+    <div class="nm">${riser.label}</div>
+    <div class="big">${riser.week}</div>
+    <div class="sub">Scans in 7 Tagen — ${(riser.week/riser.total*100).toFixed(0)}% des Gesamtvolumens kamen allein diese Woche.</div>`;
+
+  // ── Material duel ──
+  const mmax = D.materials[0].total;
+  document.getElementById('matTable').innerHTML = D.materials.map((m,i)=>`
+    <tr><td class="rkn ${i===0?'top':''}">${i+1}</td>
+      <td><span class="cname">${m.label}</span><div class="hbar"><i style="width:${m.total/mmax*100}%"></i></div></td>
+      <td class="num">${F.num(m.total)}</td></tr>`).join('');
+
+  // ── Head-to-head ──
+  const S = D.stickers;
+  const opts = S.map((s,i)=>`<option value="${i}">${s.label} (${F.num(s.total)})</option>`).join('');
+  const selA = document.getElementById('pickA'), selB = document.getElementById('pickB');
+  selA.innerHTML = opts; selB.innerHTML = opts;
+  selA.value = 0; selB.value = 1;
+
+  function row(label, a, b, fmt){
+    fmt = fmt || (x=>x);
+    const aw = a>=b, bw = b>=a;
+    return `<div class="stat-line"><span class="${aw?'win':'lose'}">${fmt(a)}</span>
+      <span class="k">${label}</span>
+      <span class="${bw?'win':'lose'}">${fmt(b)}</span></div>`;
+  }
+  function duo(label, a, b){
+    const tot = a+b || 1;
+    return `<div class="mb"><div class="lab"><span>${F.num(a)}</span><span>${label}</span><span>${F.num(b)}</span></div>
+      <div class="duo"><span class="a" style="width:${a/tot*100}%"></span><span class="b" style="width:${b/tot*100}%"></span></div></div>`;
+  }
+  function render(){
+    const a = S[+selA.value], b = S[+selB.value];
+    document.getElementById('vsBody').innerHTML = `
+      <div class="fighter"><h3 style="color:var(--lime)">${a.label}</h3>
+        ${row('Gesamt-Scans', a.total, b.total, F.num)}
+        ${row('Diese Woche', a.week, b.week)}
+        ${row('30 Tage', a.month, b.month)}
+        ${row('Mobil-Anteil', a.mobilePct, b.mobilePct, x=>x+'%')}
+      </div>
+      <div class="fighter"><h3 style="color:var(--green)">${b.label}</h3>
+        <div class="stat-line"><span class="k">Material</span></div>
+        <div class="stat-line"><span class="muted">${a.material}</span><span class="k">vs</span><span class="muted">${b.material}</span></div>
+        <div class="stat-line"><span class="muted">${a.locationLabel}</span><span class="k">Ort</span><span class="muted">${b.locationLabel}</span></div>
+        <div class="stat-line"><span class="muted">${F.dateDE(a.deployed)}</span><span class="k">seit</span><span class="muted">${F.dateDE(b.deployed)}</span></div>
+      </div>`;
+    document.getElementById('vsBars').innerHTML =
+      duo('Gesamt', a.total, b.total) + duo('7 Tage', a.week, b.week) + duo('30 Tage', a.month, b.month);
+  }
+  selA.onchange = render; selB.onchange = render;
+  render();
+})();
+</script>
+</body>
+</html>

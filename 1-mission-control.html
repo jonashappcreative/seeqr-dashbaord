@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEEQR — Mission Control</title>
+<meta name="description" content="SEEQR QR-Scan Dashboard — Mission Control. Kampagnen-Intelligence für Global Shapers Hamburg.">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:var(--gap); margin-bottom:var(--gap); }
+  .kpi { background:var(--panel); border:1px solid var(--line); padding:22px 24px; position:relative; overflow:hidden; transition:.2s; }
+  .kpi:hover { border-color:var(--lime); }
+  .kpi::after { content:''; position:absolute; left:0; bottom:0; height:3px; width:100%; background:var(--lime); transform:scaleX(0); transform-origin:left; transition:transform .25s; }
+  .kpi:hover::after { transform:scaleX(1); }
+  .kpi .lbl { font-family:var(--mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--faint); margin-bottom:10px; }
+  .kpi .val { font-size:44px; font-weight:900; line-height:1; color:var(--lime); letter-spacing:-2px; }
+  .kpi .val.sm { font-size:32px; }
+  .kpi .sub { font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:8px; }
+  .delta.up { color:var(--green); } .delta.down { color:var(--red); }
+
+  .grid-2 { display:grid; grid-template-columns:2fr 1fr; gap:var(--gap); margin-bottom:var(--gap); }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:var(--gap); margin-bottom:var(--gap); }
+  @media (max-width:980px){ .grid-2,.grid-3 { grid-template-columns:1fr; } }
+
+  .panel { background:var(--panel); border:1px solid var(--line); display:flex; flex-direction:column; }
+  .panel-h { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; background:var(--panel-2); border-bottom:1px solid var(--line); }
+  .panel-h h2 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; }
+  .badge { font-family:var(--mono); font-size:10px; background:var(--lime); color:var(--black); padding:2px 8px; font-weight:700; }
+  .panel-b { padding:20px; }
+
+  .chartbox { height:300px; position:relative; }
+
+  .rank { list-style:none; }
+  .rank li { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line-soft); }
+  .rank li:last-child { border-bottom:none; }
+  .rank .nm { flex:1; min-width:0; }
+  .rank .nm b { font-size:13px; font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .track { height:6px; background:var(--panel-2); margin-top:6px; }
+  .fill { height:100%; background:var(--lime); }
+  .fill.alt { background:var(--green); }
+  .rank .n { font-family:var(--mono); font-weight:700; color:var(--lime); min-width:54px; text-align:right; }
+
+  table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px; }
+  th { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); color:var(--faint); text-transform:uppercase; letter-spacing:1px; font-size:10px; white-space:nowrap; }
+  td { padding:11px 12px; border-bottom:1px solid var(--line-soft); }
+  tr:last-child td { border-bottom:none; }
+  tbody tr:hover td { background:var(--lime-glow); }
+  .t-main { font-weight:700; font-size:13px; color:var(--white); font-family:var(--display); }
+  .t-num { text-align:right; color:var(--lime); font-weight:700; }
+  .chip { display:inline-block; font-family:var(--mono); font-size:10px; padding:2px 7px; background:var(--panel-2); border:1px solid var(--line); color:var(--muted); }
+  .chip.lime { background:var(--lime-glow); color:var(--lime); border-color:rgba(204,255,0,.3); }
+  .spark { display:flex; align-items:flex-end; gap:2px; height:24px; }
+  .spark i { width:4px; background:var(--lime); opacity:.85; min-height:1px; }
+  .tablescroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+
+<header class="seeqr-bar">
+  <div class="seeqr-logo">SEEQR<span>.de</span></div>
+  <nav>
+    <a href="index.html">Übersicht</a>
+    <a href="1-mission-control.html" class="active">Mission Control</a>
+    <a href="2-hamburg-map.html">Karte</a>
+    <a href="3-impact-story.html">Impact</a>
+    <a href="4-leaderboard.html">Leaderboard</a>
+    <a href="5-live-pulse.html">Live Pulse</a>
+  </nav>
+  <span class="sample-flag" title="Es werden noch keine echten Scans erfasst.">● Beispieldaten</span>
+</header>
+
+<div class="wrap">
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-h"><h2>Scan-Verlauf — 90 Tage</h2><span class="badge" id="chartBadge"></span></div>
+      <div class="panel-b"><div class="chartbox"><canvas id="trend"></canvas></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Scans nach Tageszeit</h2><span class="badge">Ø Verteilung</span></div>
+      <div class="panel-b"><div class="chartbox"><canvas id="hours"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="panel">
+      <div class="panel-h"><h2>Kampagnen</h2><span class="badge" id="campCount"></span></div>
+      <div class="panel-b"><ul class="rank" id="campRank"></ul></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Top Orte / Kieze</h2><span class="badge" id="locCount"></span></div>
+      <div class="panel-b"><ul class="rank" id="locRank"></ul></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Materialien</h2><span class="badge" id="matCount"></span></div>
+      <div class="panel-b"><div class="chartbox" style="height:220px"><canvas id="mat"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h2>Alle Tracking-Codes — Einzelauswertung</h2><span class="badge" id="stCount"></span></div>
+    <div class="tablescroll">
+      <table>
+        <thead><tr>
+          <th>Code / Sticker</th><th>Kampagne</th><th>Ort</th><th>Material</th>
+          <th style="text-align:right">7T</th><th style="text-align:right">30T</th>
+          <th style="text-align:right">Gesamt</th><th>Mobil</th><th>14-Tage-Trend</th><th>Letzter Scan</th>
+        </tr></thead>
+        <tbody id="stBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="seeqr-foot">
+  <span>SEEQR.de — Mission Control · Global Shapers Hamburg</span>
+  <span id="footMeta"></span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/seeqr.js"></script>
+<script src="data/sample-data.js"></script>
+<script>
+(function(){
+  const D = window.SEEQR_DATA, F = window.SEEQR;
+  const k = D.kpis;
+  const wow = k.prevWeek ? ((k.week - k.prevWeek) / k.prevWeek * 100) : 0;
+
+  // ── KPIs ──
+  const kpis = [
+    { lbl:'Scans gesamt', val:F.num(k.total), sub:'seit '+F.dateDE(k.firstScan) },
+    { lbl:'Heute', val:F.num(k.today), sub:'live', sm:true },
+    { lbl:'Letzte 7 Tage', val:F.num(k.week),
+      sub:`<span class="delta ${wow>=0?'up':'down'}">${wow>=0?'▲':'▼'} ${Math.abs(wow).toFixed(0)}%</span> vs. Vorwoche`, sm:true },
+    { lbl:'Mobile-Anteil', val:k.mobilePct+'%', sub:'Smartphone-Scans', sm:true },
+    { lbl:'Aktive Kampagnen', val:k.activeCampaigns, sub:k.totalStickers+' Tracking-Codes', sm:true },
+    { lbl:'Ø pro Tag', val:F.num(k.avgPerDay), sub:'Peak '+F.num(k.peakDay.scans)+' am '+F.dayMonth(k.peakDay.date), sm:true },
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(c=>`
+    <div class="kpi"><div class="lbl">${c.lbl}</div>
+    <div class="val ${c.sm?'sm':''}">${c.val}</div><div class="sub">${c.sub}</div></div>`).join('');
+
+  document.getElementById('chartBadge').textContent = D.daily.length+' Tage';
+  document.getElementById('campCount').textContent = D.campaigns.length;
+  document.getElementById('locCount').textContent = D.locations.length;
+  document.getElementById('matCount').textContent = D.materials.length;
+  document.getElementById('stCount').textContent = D.stickers.length+' Codes';
+  document.getElementById('footMeta').textContent =
+    'Beispieldaten · generiert '+new Date(D.meta.generated).toLocaleString('de-DE');
+
+  // ── Ranked lists ──
+  const maxCamp = D.campaigns[0].total, maxLoc = D.locations[0].total;
+  document.getElementById('campRank').innerHTML = D.campaigns.map(c=>`
+    <li><div class="nm"><b>${c.label}</b>
+      <div class="track"><div class="fill" style="width:${c.total/maxCamp*100}%"></div></div></div>
+      <span class="n">${F.num(c.total)}</span></li>`).join('');
+  document.getElementById('locRank').innerHTML = D.locations.slice(0,8).map(l=>`
+    <li><div class="nm"><b>${l.label}</b>
+      <div class="track"><div class="fill alt" style="width:${l.total/maxLoc*100}%"></div></div></div>
+      <span class="n">${F.num(l.total)}</span></li>`).join('');
+
+  // ── Sticker table ──
+  document.getElementById('stBody').innerHTML = D.stickers.map(s=>{
+    const mx = Math.max(...s.spark,1);
+    const spark = s.spark.map(v=>`<i style="height:${v/mx*100}%"></i>`).join('');
+    return `<tr>
+      <td><span class="t-main">${s.label}</span><br><span class="chip">${s.term}</span></td>
+      <td><span class="chip lime">${s.campaignLabel}</span></td>
+      <td>${s.locationLabel}</td>
+      <td>${s.material}</td>
+      <td class="t-num">${s.week}</td>
+      <td class="t-num">${s.month}</td>
+      <td class="t-num">${F.num(s.total)}</td>
+      <td>${s.mobilePct}%</td>
+      <td><div class="spark">${spark}</div></td>
+      <td class="muted">${s.lastScan?F.ago(s.lastScan):'—'}</td>
+    </tr>`;
+  }).join('');
+
+  // ── Charts ──
+  Chart.defaults.font.family = "'JetBrains Mono', monospace";
+  Chart.defaults.color = '#555';
+  const grid = '#1f1f1f';
+
+  new Chart(document.getElementById('trend'), {
+    type:'line',
+    data:{ labels:D.daily.map(d=>F.dayMonth(d.date)),
+      datasets:[{ data:D.daily.map(d=>d.scans), borderColor:'#CCFF00', borderWidth:2,
+        fill:true, backgroundColor:'rgba(204,255,0,.10)', tension:.3, pointRadius:0, pointHoverRadius:4, pointHoverBackgroundColor:'#CCFF00' }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:tip() },
+      scales:{ x:{ grid:{color:grid}, ticks:{maxTicksLimit:12, maxRotation:0} },
+               y:{ grid:{color:grid}, beginAtZero:true, ticks:{precision:0} } } }
+  });
+
+  new Chart(document.getElementById('hours'), {
+    type:'bar',
+    data:{ labels:D.hourly.map(h=>String(h.hour).padStart(2,'0')),
+      datasets:[{ data:D.hourly.map(h=>h.scans), backgroundColor:'rgba(204,255,0,.7)', borderRadius:2 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:tip(' Uhr') },
+      scales:{ x:{ grid:{display:false}, ticks:{maxTicksLimit:12} },
+               y:{ grid:{color:grid}, beginAtZero:true, ticks:{precision:0} } } }
+  });
+
+  const palette = ['#CCFF00','#61CE70','#3ddbd9','#9b8cff','#ff8a3d'];
+  new Chart(document.getElementById('mat'), {
+    type:'doughnut',
+    data:{ labels:D.materials.map(m=>m.label),
+      datasets:[{ data:D.materials.map(m=>m.total),
+        backgroundColor:palette, borderColor:'#141414', borderWidth:2 }]},
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:10}, padding:10 } },
+        tooltip:tip() } }
+  });
+
+  function tip(suffix){
+    return { backgroundColor:'#0f0f0f', borderColor:'#CCFF00', borderWidth:1,
+      titleColor:'#CCFF00', bodyColor:'#f5f5f0', padding:10,
+      callbacks:{ label:(c)=>` ${F.num(c.raw)} Scans`+(suffix||'') } };
+  }
+})();
+</script>
+</body>
+</html>

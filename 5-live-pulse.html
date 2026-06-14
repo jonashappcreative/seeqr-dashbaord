@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEEQR — Live Pulse</title>
+<meta name="description" content="Der SEEQR Live-Puls: QR-Scans in Echtzeit. Gebaut für den Büro-Bildschirm.">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  body { overflow:hidden; height:100vh; }
+  .stage { height:calc(100vh - 59px); display:grid; grid-template-columns:1.15fr .85fr; grid-template-rows:1fr auto; gap:var(--gap); padding:var(--gap); background:var(--line); }
+  @media (max-width:860px){ .stage { grid-template-columns:1fr; grid-template-rows:auto 1fr auto; height:auto; min-height:calc(100vh - 59px); } }
+
+  .cell { background:var(--black); position:relative; overflow:hidden; }
+
+  /* hero counter */
+  .hero { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:30px; }
+  .hero .ring { position:relative; }
+  .pulsering { position:absolute; inset:50% auto auto 50%; width:280px; height:280px; transform:translate(-50%,-50%); border:2px solid var(--lime); border-radius:50%; opacity:0; }
+  .pulsering.go { animation:ring 1.2s ease-out; }
+  @keyframes ring { 0%{ transform:translate(-50%,-50%) scale(.4); opacity:.7 } 100%{ transform:translate(-50%,-50%) scale(1.8); opacity:0 } }
+  .hero .label { font-family:var(--mono); font-size:13px; letter-spacing:4px; text-transform:uppercase; color:var(--muted); }
+  .hero .count { font-size:clamp(90px,15vw,200px); font-weight:900; color:var(--lime); line-height:.9; letter-spacing:-5px; position:relative; z-index:2; transition:transform .15s; }
+  .hero .count.bump { transform:scale(1.06); }
+  .hero .total { font-family:var(--mono); font-size:14px; color:var(--faint); margin-top:24px; }
+  .hero .total b { color:var(--white); }
+  .nowscan { margin-top:30px; font-family:var(--mono); font-size:14px; color:var(--lime); min-height:22px; }
+
+  /* feed */
+  .feed-h, .mini-h { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .feed-h h2, .mini-h h2 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; }
+  .feed { list-style:none; overflow:hidden; height:calc(100% - 50px); padding:6px 0; }
+  .feed li { display:flex; align-items:center; gap:12px; padding:11px 20px; border-bottom:1px solid var(--line-soft); font-family:var(--mono); font-size:13px; }
+  .feed li.fresh { animation:flash 1.4s ease-out; }
+  @keyframes flash { 0%{ background:var(--lime-glow); transform:translateX(-8px); opacity:0 } 100%{ background:transparent; transform:none; opacity:1 } }
+  .feed .pin { color:var(--lime); }
+  .feed .loc { color:var(--white); font-weight:700; min-width:130px; }
+  .feed .camp { color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .feed .dev { color:var(--faint); font-size:11px; }
+  .feed .t { color:var(--faint); font-size:11px; min-width:64px; text-align:right; }
+
+  /* bottom: today's hourly heartbeat */
+  .heart { grid-column:1 / -1; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:90px; padding:14px 20px; }
+  .bars .b { flex:1; background:var(--panel-2); position:relative; transition:height .4s; min-height:2px; }
+  .bars .b.cur { background:var(--lime); box-shadow:0 0 12px var(--lime-glow); }
+  .bars .b.past { background:var(--lime-dim); }
+  .bars .b span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-family:var(--mono); font-size:9px; color:var(--faint); }
+
+  /* marquee */
+  .marquee { grid-column:1 / -1; background:var(--ink); border-top:1px solid var(--line); overflow:hidden; white-space:nowrap; }
+  .marquee .track { display:inline-block; padding:12px 0; font-family:var(--mono); font-size:13px; animation:scroll 38s linear infinite; }
+  .marquee .track span { margin:0 28px; color:var(--muted); }
+  .marquee .track b { color:var(--lime); }
+  @keyframes scroll { 0%{ transform:translateX(0) } 100%{ transform:translateX(-50%) } }
+</style>
+</head>
+<body>
+
+<header class="seeqr-bar">
+  <div class="seeqr-logo">SEEQR<span>.de</span></div>
+  <nav>
+    <a href="index.html">Übersicht</a>
+    <a href="1-mission-control.html">Mission Control</a>
+    <a href="2-hamburg-map.html">Karte</a>
+    <a href="3-impact-story.html">Impact</a>
+    <a href="4-leaderboard.html">Leaderboard</a>
+    <a href="5-live-pulse.html" class="active">Live Pulse</a>
+  </nav>
+  <span class="sample-flag" title="Demo-Modus: simulierte Scans aus Beispieldaten.">● Beispieldaten · Demo-Stream</span>
+</header>
+
+<div class="stage">
+
+  <div class="cell hero">
+    <div class="ring">
+      <div class="pulsering" id="ring"></div>
+      <div class="label"><span class="dot"></span>Scans heute</div>
+      <div class="count" id="today">0</div>
+    </div>
+    <div class="total">Gesamt seit Start: <b id="total">0</b> Scans</div>
+    <div class="nowscan" id="now">warte auf Scan …</div>
+  </div>
+
+  <div class="cell">
+    <div class="feed-h"><h2>Live-Feed</h2><span class="mono faint" id="clock"></span></div>
+    <ul class="feed" id="feed"></ul>
+  </div>
+
+  <div class="cell heart">
+    <div class="mini-h"><h2>Heute nach Stunde</h2><span class="mono faint">00 – 23 Uhr</span></div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="marquee"><div class="track" id="marquee"></div></div>
+
+</div>
+
+<script src="assets/seeqr.js"></script>
+<script src="data/sample-data.js"></script>
+<script>
+(function(){
+  const D = window.SEEQR_DATA, F = window.SEEQR;
+  let today = D.kpis.today;
+  let total = D.kpis.total;
+  const curHour = new Date().getHours();
+
+  const elToday = document.getElementById('today');
+  const elTotal = document.getElementById('total');
+  const elFeed  = document.getElementById('feed');
+  const elNow   = document.getElementById('now');
+  const elRing  = document.getElementById('ring');
+
+  elToday.textContent = F.num(today);
+  elTotal.textContent = F.num(total);
+
+  // ── clock ──
+  const clock = document.getElementById('clock');
+  setInterval(()=>{ clock.textContent = new Date().toLocaleTimeString('de-DE'); }, 1000);
+
+  // ── today's hourly bars (sample hourly profile scaled to "today") ──
+  // distribute today's scans across hours up to the current hour
+  const prof = D.hourly.map(h=>h.scans);
+  const profSum = prof.reduce((a,b)=>a+b,0);
+  const hourCount = prof.map((w,h)=> h<=curHour ? Math.round(today * w/profSum) : 0);
+  const maxH = Math.max(...hourCount, 1);
+  const bars = document.getElementById('bars');
+  bars.innerHTML = hourCount.map((c,h)=>{
+    const cls = h===curHour?'cur':(h<curHour?'past':'');
+    const lbl = h%3===0?`<span>${String(h).padStart(2,'0')}</span>`:'';
+    return `<div class="b ${cls}" data-h="${h}" style="height:${c/maxH*100}%">${lbl}</div>`;
+  }).join('');
+
+  // ── seed the feed with recent scans ──
+  function feedRow(e, fresh){
+    const li = document.createElement('li');
+    if(fresh) li.className='fresh';
+    li.innerHTML = `<span class="pin">📍</span>
+      <span class="loc">${e.location}</span>
+      <span class="camp">${e.campaign} · ${e.material}</span>
+      <span class="dev">${e.device==='mobile'?'📱':'💻'}</span>
+      <span class="t">${e.ago||F.ago(e.ts)}</span>`;
+    return li;
+  }
+  D.feed.slice(0,14).forEach(e=> elFeed.appendChild(feedRow(e,false)));
+
+  // ── marquee: top campaigns + locations ──
+  const mq = D.campaigns.slice(0,5).map(c=>`<span><b>${c.label}</b> ${F.num(c.total)} Scans</span>`).join('')
+           + D.locations.slice(0,5).map(l=>`<span>${l.label} <b>${F.num(l.total)}</b></span>`).join('');
+  document.getElementById('marquee').innerHTML = mq + mq; // duplicate for seamless loop
+
+  // ── weighted pickers for the simulated stream ──
+  const sCdf = cdf(D.stickers.map(s=>Math.max(1,s.week)));   // recent activity drives stream
+  function pickSticker(){ return D.stickers[sampleCdf(sCdf)]; }
+
+  // ── simulate a live scan ──
+  function liveScan(){
+    const s = pickSticker();
+    const e = {
+      ts: new Date().toISOString(),
+      location: s.locationLabel,
+      campaign: s.campaignLabel,
+      material: s.material,
+      device: Math.random()<0.93?'mobile':'desktop',
+      ago: 'gerade eben',
+    };
+    // counters
+    today++; total++;
+    elToday.textContent = F.num(today);
+    elTotal.textContent = F.num(total);
+    elToday.classList.add('bump'); setTimeout(()=>elToday.classList.remove('bump'),150);
+    elRing.classList.remove('go'); void elRing.offsetWidth; elRing.classList.add('go');
+    elNow.textContent = `gerade gescannt in ${e.location} → ${e.campaign}`;
+
+    // feed
+    const li = feedRow(e,true);
+    elFeed.insertBefore(li, elFeed.firstChild);
+    while(elFeed.children.length>14) elFeed.removeChild(elFeed.lastChild);
+    // age the timestamps already in the feed
+    [...elFeed.children].forEach((node,i)=>{ if(i>0){ const t=node.querySelector('.t'); if(t && t.textContent==='gerade eben') t.textContent='vor wenigen Sek.'; } });
+
+    // bump current hour bar
+    const bar = bars.querySelector(`.b[data-h="${new Date().getHours()}"]`);
+    if(bar){ const h = Math.min(100, parseFloat(bar.style.height||0) + 100/maxH*0.6); bar.style.height = h+'%'; }
+
+    schedule();
+  }
+  function schedule(){
+    // arrival rate loosely follows current hour weight (busier evening)
+    const w = prof[new Date().getHours()] || 1;
+    const base = 5200 - Math.min(4200, w*260);     // ms between scans
+    const delay = base + Math.random()*2600;
+    setTimeout(liveScan, delay);
+  }
+  setTimeout(liveScan, 1800);
+
+  // refresh relative times in feed periodically
+  setInterval(()=>{ [...elFeed.children].forEach(node=>{
+    // leave the synthetic "gerade eben" rows; only real ts get re-aged via title not stored — skip
+  }); }, 15000);
+
+  function cdf(w){ const c=[]; let s=0; for(const x of w){ s+=x; c.push(s); } return c; }
+  function sampleCdf(c){ const r=Math.random()*c[c.length-1]; let lo=0,hi=c.length-1; while(lo<hi){ const m=(lo+hi)>>1; if(c[m]<r) lo=m+1; else hi=m; } return lo; }
+})();
+</script>
+</body>
+</html>

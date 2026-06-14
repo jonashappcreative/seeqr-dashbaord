@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEEQR — Unsere Wirkung</title>
+<meta name="description" content="Wie viele Menschen erreicht die SEEQR-Kampagne für QR-Code-Sicherheit? Unsere Wirkung in Zahlen.">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  html { scroll-behavior:smooth; }
+  body { font-size:16px; }
+  .story { max-width:1100px; margin:0 auto; padding:0 24px; }
+  section { padding:96px 0; border-bottom:1px solid var(--line-soft); }
+  section:last-child { border-bottom:none; }
+
+  .reveal { opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity:1; transform:none; }
+
+  .eyebrow { font-family:var(--mono); font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--lime); margin-bottom:20px; }
+
+  /* hero */
+  .hero { min-height:88vh; display:flex; flex-direction:column; justify-content:center; text-align:center; padding:60px 0; }
+  .hero .count { font-size:clamp(72px, 17vw, 220px); font-weight:900; line-height:.9; color:var(--lime); letter-spacing:-4px; }
+  .hero h1 { font-size:clamp(24px, 4vw, 44px); font-weight:600; margin:14px 0 18px; max-width:18ch; margin-inline:auto; line-height:1.15; }
+  .hero p { color:var(--muted); max-width:54ch; margin:0 auto; font-size:18px; }
+  .scrollcue { font-family:var(--mono); font-size:11px; color:var(--faint); letter-spacing:2px; text-transform:uppercase; margin-top:48px; animation:bob 2s infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+  h2.big { font-size:clamp(30px, 5vw, 56px); font-weight:900; line-height:1.05; letter-spacing:-1.5px; max-width:20ch; }
+  .lead { font-size:20px; color:var(--muted); max-width:60ch; margin-top:20px; line-height:1.6; }
+  .lead b { color:var(--white); }
+
+  .statgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:var(--gap); margin-top:8px; }
+  .stat { background:var(--panel); border:1px solid var(--line); padding:34px 28px; }
+  .stat .n { font-size:clamp(40px,6vw,64px); font-weight:900; color:var(--lime); line-height:1; letter-spacing:-2px; }
+  .stat .t { font-family:var(--mono); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-top:12px; }
+  .stat .d { font-size:14px; color:var(--faint); margin-top:6px; }
+
+  .chartwrap { height:320px; margin-top:36px; background:var(--panel); border:1px solid var(--line); padding:24px; }
+
+  .barlist { margin-top:36px; }
+  .barrow { display:flex; align-items:center; gap:18px; padding:14px 0; }
+  .barrow .rk { font-family:var(--mono); color:var(--faint); width:30px; font-size:14px; }
+  .barrow .nm { width:160px; font-weight:600; font-size:17px; }
+  .barrow .bar { flex:1; height:30px; background:var(--panel-2); position:relative; overflow:hidden; }
+  .barrow .bar i { position:absolute; inset:0 auto 0 0; background:var(--lime); display:block; }
+  .barrow .vv { font-family:var(--mono); color:var(--lime); font-weight:700; width:70px; text-align:right; }
+  @media (max-width:640px){ .barrow .nm { width:110px; font-size:14px; } }
+
+  .promise { background:var(--panel); border:1px solid var(--lime); padding:56px 44px; }
+  .promise h2 { font-size:clamp(26px,4vw,40px); font-weight:900; letter-spacing:-1px; }
+  .promise .lead { margin-top:18px; }
+  .pledge { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; margin-top:36px; }
+  .pledge div { font-family:var(--mono); font-size:14px; color:var(--muted); padding-left:24px; position:relative; line-height:1.5; }
+  .pledge div::before { content:'✓'; position:absolute; left:0; color:var(--lime); font-weight:700; }
+
+  .cta { text-align:center; }
+  .cta a.btn { display:inline-block; margin-top:28px; background:var(--lime); color:var(--black); font-weight:700; font-family:var(--mono); text-transform:uppercase; letter-spacing:1px; padding:16px 32px; font-size:14px; transition:.2s; }
+  .cta a.btn:hover { box-shadow:0 0 30px var(--lime-glow); transform:translateY(-2px); }
+</style>
+</head>
+<body>
+
+<header class="seeqr-bar">
+  <div class="seeqr-logo">SEEQR<span>.de</span></div>
+  <nav>
+    <a href="index.html">Übersicht</a>
+    <a href="1-mission-control.html">Mission Control</a>
+    <a href="2-hamburg-map.html">Karte</a>
+    <a href="3-impact-story.html" class="active">Impact</a>
+    <a href="4-leaderboard.html">Leaderboard</a>
+    <a href="5-live-pulse.html">Live Pulse</a>
+  </nav>
+  <span class="sample-flag" title="Es werden noch keine echten Scans erfasst.">● Beispieldaten</span>
+</header>
+
+<div class="story">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">SEEQR · Aufklärung zu QR-Code-Sicherheit</div>
+    <div class="count" data-count="0" id="heroCount">0</div>
+    <h1>Mal haben Menschen kurz innegehalten, bevor sie einem QR-Code vertraut haben.</h1>
+    <p>Jeder Scan auf unseren Stickern ist ein Moment, in dem jemand über digitale Sicherheit nachgedacht hat. Das ist unsere Wirkung — in echten Zahlen.</p>
+    <div class="scrollcue">↓ Scrollen</div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="reveal">
+    <div class="eyebrow">Warum das zählt</div>
+    <h2 class="big">Ein QR-Code ist Vertrauen in einem schwarz-weißen Quadrat.</h2>
+    <p class="lead">Angreifer kleben bösartige Codes über echte, verstecken Phishing-Links im öffentlichen Raum und nutzen das Vertrauen aus, das wir einem Scan entgegenbringen. Mit KI werden diese Angriffe <b>überzeugender und skalierbarer</b>. SEEQR bringt Aufklärung dorthin, wo gescannt wird — auf die Straße.</p>
+  </section>
+
+  <!-- IMPACT NUMBERS -->
+  <section class="reveal">
+    <div class="eyebrow">Wirkung in Zahlen</div>
+    <h2 class="big">Was wir bisher erreicht haben.</h2>
+    <div class="statgrid" style="margin-top:40px">
+      <div class="stat"><div class="n" data-count="0" id="sScans">0</div><div class="t">Aufklärungs-Momente</div><div class="d">Scans insgesamt</div></div>
+      <div class="stat"><div class="n" data-count="0" id="sKieze">0</div><div class="t">Kieze erreicht</div><div class="d">in ganz Hamburg</div></div>
+      <div class="stat"><div class="n" data-count="0" id="sCamp">0</div><div class="t">Kampagnen-Motive</div><div class="d">aktiv im Feld</div></div>
+      <div class="stat"><div class="n" data-count="0" id="sDays">0</div><div class="t">Tage aktiv</div><div class="d">und wachsend</div></div>
+    </div>
+  </section>
+
+  <!-- GROWTH -->
+  <section class="reveal">
+    <div class="eyebrow">Die Bewegung wächst</div>
+    <h2 class="big">Jeden Tag halten mehr Menschen inne.</h2>
+    <p class="lead">Tägliche Scans der letzten 90 Tage. Jede Spitze ist ein Wochenende, an dem Hamburg unterwegs war — und auf unsere Botschaft gestoßen ist.</p>
+    <div class="chartwrap"><canvas id="growth"></canvas></div>
+  </section>
+
+  <!-- WHERE -->
+  <section class="reveal">
+    <div class="eyebrow">Wo es passiert</div>
+    <h2 class="big">Hamburg, Kiez für Kiez.</h2>
+    <div class="barlist" id="kiezBars"></div>
+  </section>
+
+  <!-- PRIVACY PROMISE -->
+  <section class="reveal">
+    <div class="promise">
+      <div class="eyebrow">Unser Versprechen</div>
+      <h2>Wir messen Wirkung — nicht Menschen.</h2>
+      <p class="lead">Eine Plattform, die über digitale Sicherheit aufklärt, darf nicht selbst sorglos mit Daten umgehen. Deshalb ist Datenschutz bei SEEQR keine Fußnote, sondern Teil der Botschaft.</p>
+      <div class="pledge">
+        <div>IP-Adressen werden vor dem Speichern SHA-256-gehasht — niemals im Klartext.</div>
+        <div>Keine Cookies. Kein Fingerprinting. Kein Tracking einzelner Personen.</div>
+        <div>Alle Zahlen hier sind aggregiert und auf Kiez-Ebene — DSGVO-konform.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="reveal cta">
+    <div class="eyebrow">Mach mit</div>
+    <h2 class="big" style="margin-inline:auto">Hilf uns, Hamburg sicherer scannen zu lassen.</h2>
+    <p class="lead" style="margin-inline:auto">Teile die Kampagne, häng Sticker auf oder lerne, wie du verdächtige QR-Codes erkennst.</p>
+    <a class="btn" href="https://seeqr.de" target="_blank" rel="noopener">Mehr auf seeqr.de →</a>
+  </section>
+
+</div>
+
+<div class="seeqr-foot">
+  <span>SEEQR.de — Unsere Wirkung · Global Shapers Hamburg (World Economic Forum)</span>
+  <span id="footMeta"></span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/seeqr.js"></script>
+<script src="data/sample-data.js"></script>
+<script>
+(function(){
+  const D = window.SEEQR_DATA, F = window.SEEQR;
+  const k = D.kpis;
+  const daysActive = Math.round((Date.now() - new Date(k.firstScan).getTime())/86400e3);
+
+  // targets
+  document.getElementById('heroCount').dataset.count = k.total;
+  document.getElementById('sScans').dataset.count = k.total;
+  document.getElementById('sKieze').dataset.count = D.locations.length;
+  document.getElementById('sCamp').dataset.count = D.campaigns.length;
+  document.getElementById('sDays').dataset.count = daysActive;
+  document.getElementById('footMeta').textContent =
+    'Beispieldaten · generiert '+new Date(D.meta.generated).toLocaleDateString('de-DE');
+
+  // count-up
+  function countUp(el){
+    const target = +el.dataset.count; const dur = 1400; const t0 = performance.now();
+    (function step(t){
+      const p = Math.min(1,(t-t0)/dur);
+      const e = 1-Math.pow(1-p,3);
+      el.textContent = F.num(Math.round(target*e));
+      if(p<1) requestAnimationFrame(step);
+    })(t0);
+  }
+  countUp(document.getElementById('heroCount'));
+
+  // reveal + lazy count
+  const io = new IntersectionObserver((ents)=>{
+    ents.forEach(e=>{
+      if(!e.isIntersecting) return;
+      e.target.classList.add('in');
+      e.target.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(e.target);
+    });
+  },{threshold:.2});
+  document.querySelectorAll('.reveal').forEach(s=>io.observe(s));
+
+  // kiez bars
+  const maxL = D.locations[0].total;
+  document.getElementById('kiezBars').innerHTML = D.locations.slice(0,7).map((l,i)=>`
+    <div class="barrow">
+      <span class="rk">${String(i+1).padStart(2,'0')}</span>
+      <span class="nm">${l.label}</span>
+      <span class="bar"><i style="width:${l.total/maxL*100}%"></i></span>
+      <span class="vv">${F.num(l.total)}</span>
+    </div>`).join('');
+
+  // growth chart
+  Chart.defaults.font.family = "'JetBrains Mono', monospace";
+  new Chart(document.getElementById('growth'), {
+    type:'line',
+    data:{ labels:D.daily.map(d=>F.dayMonth(d.date)),
+      datasets:[{ data:D.daily.map(d=>d.scans), borderColor:'#CCFF00', borderWidth:2.5,
+        fill:true, tension:.35, pointRadius:0,
+        backgroundColor:(ctx)=>{ const c=ctx.chart.ctx; const g=c.createLinearGradient(0,0,0,300);
+          g.addColorStop(0,'rgba(204,255,0,.35)'); g.addColorStop(1,'rgba(204,255,0,0)'); return g; } }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#0f0f0f', borderColor:'#CCFF00', borderWidth:1, titleColor:'#CCFF00', bodyColor:'#f5f5f0', callbacks:{ label:c=>` ${F.num(c.raw)} Scans` } } },
+      scales:{ x:{ grid:{display:false}, ticks:{color:'#555', maxTicksLimit:10, maxRotation:0} },
+               y:{ grid:{color:'#1f1f1f'}, ticks:{color:'#555', precision:0}, beginAtZero:true } } }
+  });
+})();
+</script>
+</body>
+</html>

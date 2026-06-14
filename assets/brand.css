@@ -1,0 +1,159 @@
+/* ============================================================
+   SEEQR — Shared Brand & Design System
+   Public QR-scan dashboards · Global Shapers Hamburg
+   ------------------------------------------------------------
+   Palette sourced from the live site seeqr.de (lime #CCFF00 on
+   near-black) merged with the brutalist data aesthetic of the
+   internal dashboard (Prompt + JetBrains Mono, hard edges).
+   Every dashboard in this repo imports this file first.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+  /* ── Core palette (from seeqr.de) ──────────────────────── */
+  --lime:        #CCFF00;  /* signature neon — primary accent, CTAs, data */
+  --lime-dim:    #a8d400;
+  --lime-glow:   rgba(204, 255, 0, 0.18);
+  --black:       #0a0a0a;  /* page background */
+  --ink:         #0f0f0f;  /* seeqr.de near-black */
+  --panel:       #141414;  /* cards / sections */
+  --panel-2:     #1b1b1b;  /* nested / header strips */
+  --line:        #2a2a2a;  /* borders / dividers */
+  --line-soft:   #1f1f1f;
+  --white:       #f5f5f0;
+  --muted:       #8a8a82;  /* secondary text */
+  --faint:       #555;     /* tertiary text / axis labels */
+
+  /* ── Secondary accents (used sparingly per dashboard) ──── */
+  --green:       #61CE70;  /* seeqr.de accent green */
+  --cyan:        #3ddbd9;
+  --magenta:     #ff4d8d;
+  --amber:       #FFD600;  /* legacy dashboard yellow, available */
+  --red:         #ff3b3b;
+
+  /* ── Type ──────────────────────────────────────────────── */
+  --display: 'Prompt', system-ui, sans-serif;
+  --mono:    'JetBrains Mono', ui-monospace, monospace;
+
+  /* ── Geometry ──────────────────────────────────────────── */
+  --radius: 0px;          /* brutalist: hard corners by default */
+  --radius-soft: 6px;
+  --gap: 3px;             /* tight grid seams */
+  --maxw: 1440px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--display);
+  background: var(--black);
+  color: var(--white);
+  line-height: 1.5;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; text-decoration: none; }
+
+::selection { background: var(--lime); color: var(--black); }
+
+/* ── Shared header ───────────────────────────────────────── */
+.seeqr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 28px;
+  background: var(--ink);
+  border-bottom: 3px solid var(--lime);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.seeqr-logo {
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.seeqr-logo span { color: var(--white); }
+.seeqr-bar nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.seeqr-bar nav a {
+  padding: 6px 10px;
+  color: var(--muted);
+  border: 1px solid transparent;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: .15s;
+}
+.seeqr-bar nav a:hover { color: var(--lime); border-color: var(--line); }
+.seeqr-bar nav a.active { color: var(--black); background: var(--lime); }
+
+/* ── Live dot ────────────────────────────────────────────── */
+.dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 6px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+/* ── Sample-data banner (honesty: this is not live yet) ──── */
+.sample-flag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--lime);
+  padding: 3px 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── Generic helpers ─────────────────────────────────────── */
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.lime { color: var(--lime); }
+.center { text-align: center; }
+
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 28px; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+/* ── Footer ──────────────────────────────────────────────── */
+.seeqr-foot {
+  border-top: 1px solid var(--line);
+  padding: 18px 28px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--faint);
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.seeqr-foot a { color: var(--muted); }
+.seeqr-foot a:hover { color: var(--lime); }
+
+/* ── Reduced motion ──────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
